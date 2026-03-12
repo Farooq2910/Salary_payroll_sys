@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Dashboard – Salary Payroll System</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<script>if(localStorage.getItem("darkMode")==="on")document.body.classList.add("dark");</script>
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon"><i class="fas fa-money-check-alt"></i></div><h5>Payroll System</h5><h4>Employee Portal</h4></div>
+    <ul class="sidebar-nav">
+      <li><span class="nav-section-title">My Account</span></li>
+      <li><a href="/employee/dashboard" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+        <div class="emp-avatar" style="width:28px;height:28px;font-size:.7rem" id="sidebarAvatar">E</div>
+        <div><div id="sidebarUserName" style="font-size:.8rem;font-weight:600;color:rgba(255,255,255,.8)">Employee</div>
+        <div id="sidebarUserRole" style="font-size:.7rem;color:rgba(255,255,255,.4)">Employee</div></div>
+      </div>
+      <a id="logoutBtn" href="#" style="color:rgba(255,255,255,.4);font-size:.75rem;text-decoration:none"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left"><h4 id="welcomeMsg">Welcome!</h4><p id="todayDate">Today</p></div>
+      <div class="topbar-right">
+        <button class="dark-toggle" id="darkToggleBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button><div class="user-pill"><div class="avatar" id="topbarAvatar">E</div><span id="topbarUserName">Employee</span></div>
+      </div>
+    </header>
+    <main class="content">
+      <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:2px solid var(--gray-200)">
+        <button class="tab-btn active" id="tab1" onclick="showTab('overview')">📊 Overview</button>
+        <button class="tab-btn" id="tab2" onclick="showTab('attendance')">📅 Attendance</button>
+        <button class="tab-btn" id="tab3" onclick="showTab('salary')">💰 Salary</button>
+        <button class="tab-btn" id="tab4" onclick="showTab('leave')">🏖️ Leave</button>
+      </div>
+
+      <!-- Overview Tab -->
+      <div id="overviewTab">
+        <div class="stat-cards" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+          <div class="stat-card"><div class="stat-icon green"><i class="fas fa-user-check"></i></div><div class="stat-info"><h3 id="myPresent">–</h3><p>Present This Month</p></div></div>
+          <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-user-times"></i></div><div class="stat-info"><h3 id="myAbsent">–</h3><p>Absent This Month</p></div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-rupee-sign"></i></div><div class="stat-info"><h3 id="myNetSalary">–</h3><p>Latest Net Salary</p></div></div>
+          <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-plane"></i></div><div class="stat-info"><h3 id="myLeaves">–</h3><p>Leaves This Year</p></div></div>
+        </div>
+
+        <!-- Apply Leave -->
+        <div class="card">
+          <div class="card-header"><h5><i class="fas fa-paper-plane"></i> Apply for Leave</h5></div>
+          <div class="card-body">
+            <form id="leaveForm" novalidate>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem">
+                <div class="form-group-custom">
+                  <label class="form-label-custom">Leave Type</label>
+                  <select class="form-control-custom" id="leaveType">
+                    <option>Sick Leave</option>
+                    <option>Casual Leave</option>
+                    <option>Earned Leave</option>
+                    <option>Maternity Leave</option>
+                    <option>Paternity Leave</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="form-group-custom">
+                  <label class="form-label-custom">From Date</label>
+                  <input class="form-control-custom" type="date" id="fromDate" required>
+                </div>
+                <div class="form-group-custom">
+                  <label class="form-label-custom">To Date</label>
+                  <input class="form-control-custom" type="date" id="toDate" required>
+                </div>
+              </div>
+              <div class="form-group-custom">
+                <label class="form-label-custom">Reason *</label>
+                <textarea class="form-control-custom" id="leaveReason" rows="3" placeholder="Describe your reason..." required></textarea>
+              </div>
+              <button type="button" onclick="applyLeave()" class="btn-primary-custom"><i class="fas fa-paper-plane"></i> Submit Leave Request</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Tab -->
+      <div id="attendanceTab" style="display:none">
+        <div class="card" style="margin-bottom:1.25rem">
+          <div class="card-body" style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap">
+            <div>
+              <label class="form-label-custom">Month</label>
+              <select class="form-control-custom" id="attMonth" style="min-width:140px" onchange="loadMyAttendance()"></select>
+            </div>
+            <div>
+              <label class="form-label-custom">Year</label>
+              <input class="form-control-custom" type="number" id="attYear" style="width:110px" onchange="loadMyAttendance()">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h5><i class="fas fa-calendar-alt"></i> My Attendance</h5></div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Check In</th><th>Check Out</th></tr></thead>
+              <tbody id="myAttTable"><tr><td colspan="5"><div class="empty-state"><i class="fas fa-calendar"></i><p>Loading...</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Salary Tab -->
+      <div id="salaryTab" style="display:none">
+        <div class="card">
+          <div class="card-header"><h5><i class="fas fa-money-bill-wave"></i> My Salary History</h5></div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Month</th><th>Year</th><th>Basic</th><th>Gross Earnings</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Payslip</th></tr></thead>
+              <tbody id="mySalaryTable"><tr><td colspan="8"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leave Tab -->
+      <div id="leaveTab" style="display:none">
+        <div class="card">
+          <div class="card-header"><h5><i class="fas fa-history"></i> My Leave Requests</h5></div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Leave Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Admin Remarks</th></tr></thead>
+              <tbody id="myLeaveTable"><tr><td colspan="7"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<style>
+.tab-btn { background:none;border:none;padding:.6rem 1.2rem;font-size:.875rem;font-weight:600;color:var(--gray-600);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s }
+.tab-btn.active { color:var(--primary);border-bottom-color:var(--primary) }
+</style>
+<script src="/js/app.js"></script>
+<script>
+let currentUser = null;
+const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+async function init() {
+    currentUser = await checkSession();
+    if (!currentUser || currentUser.role !== 'employee') { window.location.href = '/admin/dashboard'; return; }
+    initSidebar(currentUser);
+    document.getElementById('welcomeMsg').textContent = `Welcome, ${currentUser.name.split(' ')[0]}! 👋`;
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    const cM = new Date().getMonth()+1, cY = new Date().getFullYear();
+    ['attMonth'].forEach(id => {
+        const sel = document.getElementById(id);
+        MONTHS.forEach((m,i) => sel.innerHTML += `<option value="${i+1}" ${i+1===cM?'selected':''}>${m}</option>`);
+    });
+    document.getElementById('attYear').value = cY;
+
+    loadOverview();
+    loadMyAttendance();
+    loadMySalary();
+    loadMyLeaves();
+}
+
+function showTab(t) {
+    ['overview','attendance','salary','leave'].forEach((n,i) => {
+        document.getElementById(n+'Tab').style.display = n===t ? 'block' : 'none';
+        document.getElementById('tab'+(i+1)).classList.toggle('active', n===t);
+    });
+}
+
+async function loadOverview() {
+    const cM = new Date().getMonth()+1, cY = new Date().getFullYear();
+    const empId = currentUser.employee_id;
+    const [attRes, salRes, leavesRes] = await Promise.all([
+        API.get(`/api/attendance/employee/${empId}?month=${cM}&year=${cY}`),
+        API.get(`/api/salary/employee/${empId}`),
+        API.get(`/api/leave/my`)
+    ]);
+    if (attRes && attRes.success) {
+        const present = attRes.data.filter(a => a.status==='Present').length;
+        const absent  = attRes.data.filter(a => a.status==='Absent').length;
+        document.getElementById('myPresent').textContent = present;
+        document.getElementById('myAbsent').textContent  = absent;
+    }
+    if (salRes && salRes.success && salRes.data.length) {
+        document.getElementById('myNetSalary').textContent = '₹' + parseFloat(salRes.data[0].net_salary||0).toLocaleString('en-IN',{minimumFractionDigits:0});
+    }
+    if (leavesRes && leavesRes.success) {
+        document.getElementById('myLeaves').textContent = leavesRes.data.length;
+    }
+}
+
+async function loadMyAttendance() {
+    const month = document.getElementById('attMonth').value;
+    const year  = document.getElementById('attYear').value;
+    const empId = currentUser.employee_id;
+    const res = await API.get(`/api/attendance/employee/${empId}?month=${month}&year=${year}`);
+    const tbody = document.getElementById('myAttTable');
+    if (!res || !res.success || !res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-calendar-times"></i><p>No attendance records for this period.</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = res.data.map(a => {
+        const d = new Date(a.attendance_date);
+        return `<tr>
+            <td>${formatDate(a.attendance_date)}</td>
+            <td>${days[d.getDay()]}</td>
+            <td>${getStatusBadge(a.status)}</td>
+            <td>${a.check_in||'–'}</td>
+            <td>${a.check_out||'–'}</td>
+        </tr>`;
+    }).join('');
+}
+
+async function loadMySalary() {
+    const empId = currentUser.employee_id;
+    const res = await API.get(`/api/salary/employee/${empId}`);
+    const tbody = document.getElementById('mySalaryTable');
+    if (!res || !res.success || !res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>No salary records found.</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = res.data.map(s => {
+        const gross  = parseFloat(s.basic_salary)+parseFloat(s.hra)+parseFloat(s.da)+parseFloat(s.bonus);
+        const deduct = parseFloat(s.tax_deduction)+parseFloat(s.pf_deduction)+parseFloat(s.other_deductions||0);
+        return `<tr>
+            <td>${MONTHS[s.month-1]}</td><td>${s.year}</td>
+            <td>${formatCurrency(s.basic_salary)}</td>
+            <td style="color:var(--success)">${formatCurrency(gross)}</td>
+            <td style="color:var(--danger)">${formatCurrency(deduct)}</td>
+            <td><strong style="color:var(--primary)">${formatCurrency(s.net_salary)}</strong></td>
+            <td>${getStatusBadge(s.payment_status==='Paid'?'Paid':'Failed')}</td>
+            <td><a href="/api/payslip/download?employee_id=${empId}&month=${s.month}&year=${s.year}" target="_blank" class="btn-sm-icon btn-view" title="Download Payslip"><i class="fas fa-download"></i></a></td>
+        </tr>`;
+    }).join('');
+}
+
+async function loadMyLeaves() {
+    const res = await API.get('/api/leave/my');
+    const tbody = document.getElementById('myLeaveTable');
+    if (!res || !res.success || !res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-plane-departure"></i><p>No leave requests yet.</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = res.data.map(l => `
+        <tr>
+            <td><span style="background:var(--primary-light);color:var(--primary);padding:.2rem .65rem;border-radius:99px;font-size:.75rem;font-weight:700">${l.leave_type}</span></td>
+            <td>${formatDate(l.start_date)}</td>
+            <td>${formatDate(l.end_date)}</td>
+            <td>${l.total_days}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.reason}</td>
+            <td>${getStatusBadge(l.status)}</td>
+            <td>${l.admin_remarks||'–'}</td>
+        </tr>`).join('');
+}
+
+async function applyLeave() {
+    const leave_type = document.getElementById('leaveType').value;
+    const start_date = document.getElementById('fromDate').value;
+    const end_date   = document.getElementById('toDate').value;
+    const reason     = document.getElementById('leaveReason').value.trim();
+    if (!start_date || !end_date || !reason) { Toast.error('Please fill all required fields.'); return; }
+    if (new Date(end_date) < new Date(start_date)) { Toast.error('End date must be after start date.'); return; }
+    Loader.show();
+    const res = await API.post('/api/leave/apply', { leave_type, start_date, end_date, reason });
+    Loader.hide();
+    if (res && res.success) {
+        Toast.success(res.message);
+        document.getElementById('leaveForm').reset();
+        loadMyLeaves();
+        loadOverview();
+    } else Toast.error(res?.message||'Failed to apply for leave.');
+}
+
+init();
+</script>
+</body>
+</html>

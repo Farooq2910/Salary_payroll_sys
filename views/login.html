@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login – Salary Payroll System</title>
+<meta name="description" content="Sign in to the Salary Payroll Management System">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<script>if(localStorage.getItem("darkMode")==="on")document.body.classList.add("dark");</script>
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="fas fa-money-check-alt"></i></div>
+      <h2>Salary Payroll System</h2>
+      <p>Sign in to your account to continue</p>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="username">Username</label>
+        <div class="input-group-icon">
+          <i class="fas fa-user"></i>
+          <input class="form-control-custom" id="username" type="text" placeholder="Enter username" required autocomplete="username">
+        </div>
+      </div>
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="password">Password</label>
+        <div style="position:relative">
+          <div class="input-group-icon">
+            <i class="fas fa-lock"></i>
+            <input class="form-control-custom" id="password" type="password" placeholder="Enter password" required autocomplete="current-password" style="padding-right:2.75rem">
+          </div>
+          <i class="fas fa-eye" id="togglePwd" style="position:absolute;right:.85rem;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--gray-600);z-index:2"></i>
+        </div>
+
+      </div>
+
+      <div id="errorMsg" style="display:none;background:#fdecea;color:var(--danger);border-radius:8px;padding:.65rem 1rem;font-size:.85rem;margin-bottom:1rem;"></div>
+
+      <button type="submit" class="btn-primary-custom" style="width:100%;justify-content:center;padding:.75rem" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
+
+    <div style="margin-top:1.5rem;padding:1rem;background:var(--gray-50);border-radius:var(--radius-sm);font-size:.8rem;color:var(--gray-600)">
+      <strong>Demo Credentials:</strong><br>
+      Admin: <code>admin</code> / <code>Admin@123</code><br>
+      Employee: <code>ayesha.khan</code> / <code>Employee@123</code>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('togglePwd').addEventListener('click', function() {
+    const pwd = document.getElementById('password');
+    pwd.type = pwd.type === 'password' ? 'text' : 'password';
+    this.className = pwd.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    this.style.cssText = 'position:absolute;right:.85rem;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--gray-600);z-index:2';
+});
+
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const errDiv = document.getElementById('errorMsg');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!username || !password) {
+        errDiv.textContent = 'Please enter both username and password.';
+        errDiv.style.display = 'block';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+    errDiv.style.display = 'none';
+
+    try {
+        const res = await fetch('/auth/login', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+            window.location.href = data.redirect;
+        } else {
+            errDiv.textContent = data.message || 'Login failed.';
+            errDiv.style.display = 'block';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+        }
+    } catch(err) {
+        errDiv.textContent = 'Connection error. Please try again.';
+        errDiv.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+    }
+});
+</script>
+</body>
+</html>

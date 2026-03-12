@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salary – Salary Payroll System</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<script>if(localStorage.getItem("darkMode")==="on")document.body.classList.add("dark");</script>
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon"><i class="fas fa-money-check-alt"></i></div><h5>Payroll System</h5><h4>Admin Portal</h4></div>
+    <ul class="sidebar-nav">
+      <li><span class="nav-section-title">Main</span></li>
+      <li><a href="/admin/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li><span class="nav-section-title">Management</span></li>
+      <li><a href="/admin/employees" class="nav-link"><i class="fas fa-users"></i> Employees</a></li>
+      <li><a href="/admin/attendance" class="nav-link"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+      <li><a href="/admin/salary" class="nav-link active"><i class="fas fa-dollar-sign"></i> Salary</a></li>
+      <li><a href="/admin/leave" class="nav-link"><i class="fas fa-plane-departure"></i> Leave</a></li>
+      <li><span class="nav-section-title">Output</span></li>
+      <li><a href="/admin/payslip" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Payslips</a></li>
+      <li><a href="/admin/reports" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+        <div class="emp-avatar" style="width:28px;height:28px;font-size:.7rem" id="sidebarAvatar">A</div>
+        <div><div id="sidebarUserName" style="font-size:.8rem;font-weight:600;color:rgba(255,255,255,.8)">Admin</div>
+        <div id="sidebarUserRole" style="font-size:.7rem;color:rgba(255,255,255,.4)">Administrator</div></div>
+      </div>
+      <a id="logoutBtn" href="#" style="color:rgba(255,255,255,.4);font-size:.75rem;text-decoration:none"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left"><h4>Salary Management</h4><p>Calculate, process, and manage payroll</p></div>
+      <div class="topbar-right">
+        <button class="dark-toggle" id="darkToggleBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button><div class="user-pill"><div class="avatar" id="topbarAvatar">A</div><span id="topbarUserName">Admin</span></div>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- Calculator -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header"><h5><i class="fas fa-calculator"></i> Salary Calculator</h5></div>
+        <div class="card-body">
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem">
+            <div style="flex:1;min-width:180px">
+              <label class="form-label-custom">Employee</label>
+              <select class="form-control-custom" id="calcEmp"></select>
+            </div>
+            <div>
+              <label class="form-label-custom">Month</label>
+              <select class="form-control-custom" id="calcMonth"></select>
+            </div>
+            <div>
+              <label class="form-label-custom">Year</label>
+              <input class="form-control-custom" type="number" id="calcYear" style="width:110px" min="2020" max="2040">
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button class="btn-primary-custom" onclick="calculateSalary()"><i class="fas fa-calculator"></i> Calculate</button>
+            </div>
+          </div>
+          <!-- Breakdown -->
+          <div id="salaryBreakdown" style="display:none">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem">
+              <div class="breakdown-card earnings">
+                <p>Basic Salary</p><h4 id="bBasic">₹0</h4>
+                <input type="number" id="fBasic" class="form-control-custom" style="margin-top:.5rem;font-size:.8rem">
+              </div>
+              <div class="breakdown-card earnings">
+                <p>HRA (40%)</p><h4 id="bHra">₹0</h4>
+                <input type="number" id="fHra" class="form-control-custom" style="margin-top:.5rem;font-size:.8rem">
+              </div>
+              <div class="breakdown-card earnings">
+                <p>DA (20%)</p><h4 id="bDa">₹0</h4>
+                <input type="number" id="fDa" class="form-control-custom" style="margin-top:.5rem;font-size:.8rem">
+              </div>
+              <div class="breakdown-card earnings">
+                <p>Bonus (10%)</p><h4 id="bBonus">₹0</h4>
+                <input type="number" id="fBonus" class="form-control-custom" style="margin-top:.5rem;font-size:.8rem">
+              </div>
+              <div class="breakdown-card deductions">
+                <p>Tax (5%)</p><h4 id="bTax">₹0</h4>
+                <input type="number" id="fTax" class="form-control-custom" style="margin-top:.5rem;font-size:.8rem">
+              </div>
+              <div class="breakdown-card deductions">
+                <p>PF (12%)</p><h4 id="bPf">₹0</h4>
+                <input type="number" id="fPf" class="form-control-custom" style="margin-top:.5rem;font-size:.8rem">
+              </div>
+              <div class="breakdown-card deductions">
+                <p>Other Deductions</p><h4 id="bOther">₹0</h4>
+                <input type="number" id="fOther" value="0" class="form-control-custom" style="margin-top:.5rem;font-size:.8rem" oninput="recalcNet()">
+              </div>
+              <div class="breakdown-card net">
+                <p>Net Salary</p><h4 id="bNet" style="font-size:1.4rem">₹0</h4>
+              </div>
+            </div>
+            <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+              <div style="display:flex;gap:1.5rem;background:var(--gray-50);padding:.75rem 1rem;border-radius:8px;font-size:.82rem;color:var(--gray-600)">
+                <span>✅ Present: <strong id="daysPresent">0</strong></span>
+                <span>❌ Absent: <strong id="daysAbsent">0</strong></span>
+                <span>🏖️ Leave: <strong id="daysLeave">0</strong></span>
+              </div>
+              <button class="btn-primary-custom" onclick="saveSalary()"><i class="fas fa-save"></i> Save Salary Record</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Records -->
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-list"></i> Monthly Salary Records</h5>
+          <div style="display:flex;gap:.5rem">
+            <select class="form-control-custom" id="listMonth" style="max-width:140px" onchange="loadRecords()"></select>
+            <input class="form-control-custom" type="number" id="listYear" style="max-width:100px" onchange="loadRecords()">
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Employee</th><th>Department</th><th>Basic</th><th>Earnings</th><th>Deductions</th><th>Net Salary</th><th>Attendance</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="salaryTableBody"><tr><td colspan="9"><div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>Select month and year above</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+.breakdown-card { background:var(--gray-50);border-radius:10px;padding:1rem;border:1px solid var(--gray-200); }
+.breakdown-card.earnings { border-left:3px solid var(--success); }
+.breakdown-card.deductions { border-left:3px solid var(--danger); }
+.breakdown-card.net { border-left:3px solid var(--primary);background:var(--primary-light); }
+.breakdown-card p { font-size:.75rem;font-weight:600;color:var(--gray-600);margin-bottom:.25rem }
+.breakdown-card h4 { font-size:1.1rem;font-weight:800;color:var(--gray-900);margin:0 }
+</style>
+
+<script src="/js/app.js"></script>
+<script>
+let calcData = {};
+const { month: curM, year: curY } = getCurrentMonthYear ? { month: new Date().getMonth()+1, year: new Date().getFullYear() } : {};
+
+async function init() {
+    const user = await checkSession();
+    if (!user) return;
+    initSidebar(user);
+    const cM = new Date().getMonth()+1, cY = new Date().getFullYear();
+    // Populate month selects
+    ['calcMonth','listMonth'].forEach(id => {
+        const sel = document.getElementById(id);
+        MONTHS.forEach((m,i) => sel.innerHTML += `<option value="${i+1}" ${i+1===cM?'selected':''}>${m}</option>`);
+    });
+    document.getElementById('calcYear').value = cY;
+    document.getElementById('listYear').value  = cY;
+    loadEmployeesSelect();
+    loadRecords();
+}
+
+async function loadEmployeesSelect() {
+    const res = await API.get('/api/employees');
+    if (!res || !res.success) return;
+    const sel = document.getElementById('calcEmp');
+    res.data.filter(e => e.status === 'Active').forEach(e => {
+        sel.innerHTML += `<option value="${e.id}">${e.name} (${e.employee_id})</option>`;
+    });
+}
+
+async function calculateSalary() {
+    const emp   = document.getElementById('calcEmp').value;
+    const month = document.getElementById('calcMonth').value;
+    const year  = document.getElementById('calcYear').value;
+    Loader.show();
+    const res = await API.get(`/api/salary/calculate?employee_id=${emp}&month=${month}&year=${year}`);
+    Loader.hide();
+    if (!res || !res.success) { Toast.error(res?.message||'Calculation failed'); return; }
+    calcData = res.data;
+    document.getElementById('salaryBreakdown').style.display = 'block';
+    const f = v => parseFloat(v||0);
+    ['Basic','Hra','Da','Bonus','Tax','Pf'].forEach(n => {
+        const key = n.toLowerCase()==='tax' ? 'tax_deduction' : n.toLowerCase()==='pf' ? 'pf_deduction' : n.toLowerCase()+'_salary'||n.toLowerCase();
+        const val = calcData['basic']||calcData;
+        // map keys
+    });
+    // Direct mapping
+    setField('bBasic','fBasic', calcData.basic);
+    setField('bHra',  'fHra',   calcData.hra);
+    setField('bDa',   'fDa',    calcData.da);
+    setField('bBonus','fBonus', calcData.bonus);
+    setField('bTax',  'fTax',   calcData.tax_deduction);
+    setField('bPf',   'fPf',    calcData.pf_deduction);
+    document.getElementById('fOther').value = calcData.other_deductions || 0;
+    document.getElementById('bNet').textContent = formatCurrency(calcData.net_salary);
+    document.getElementById('daysPresent').textContent = calcData.days_present;
+    document.getElementById('daysAbsent').textContent  = calcData.days_absent;
+    document.getElementById('daysLeave').textContent   = calcData.days_leave;
+    Toast.success('Salary calculated successfully!');
+}
+
+function setField(displayId, inputId, value) {
+    document.getElementById(displayId).textContent = formatCurrency(value);
+    document.getElementById(inputId).value = parseFloat(value||0);
+}
+
+function recalcNet() {
+    const b = parseFloat(document.getElementById('fBasic').value||0);
+    const h = parseFloat(document.getElementById('fHra').value||0);
+    const d = parseFloat(document.getElementById('fDa').value||0);
+    const bo= parseFloat(document.getElementById('fBonus').value||0);
+    const tx= parseFloat(document.getElementById('fTax').value||0);
+    const pf= parseFloat(document.getElementById('fPf').value||0);
+    const ot= parseFloat(document.getElementById('fOther').value||0);
+    const net = b + h + d + bo - tx - pf - ot;
+    document.getElementById('bNet').textContent = formatCurrency(net);
+}
+
+async function saveSalary() {
+    const emp   = document.getElementById('calcEmp').value;
+    const month = document.getElementById('calcMonth').value;
+    const year  = document.getElementById('calcYear').value;
+    const data = {
+        employee_id: emp, month, year,
+        basic_salary: document.getElementById('fBasic').value,
+        hra:          document.getElementById('fHra').value,
+        da:           document.getElementById('fDa').value,
+        bonus:        document.getElementById('fBonus').value,
+        tax_deduction:document.getElementById('fTax').value,
+        pf_deduction: document.getElementById('fPf').value,
+        other_deductions: document.getElementById('fOther').value,
+        net_salary:   parseFloat(document.getElementById('fBasic').value||0)+parseFloat(document.getElementById('fHra').value||0)+parseFloat(document.getElementById('fDa').value||0)+parseFloat(document.getElementById('fBonus').value||0)-parseFloat(document.getElementById('fTax').value||0)-parseFloat(document.getElementById('fPf').value||0)-parseFloat(document.getElementById('fOther').value||0),
+        days_present: document.getElementById('daysPresent').textContent,
+        days_absent:  document.getElementById('daysAbsent').textContent,
+        days_leave:   document.getElementById('daysLeave').textContent
+    };
+    Loader.show();
+    const res = await API.post('/api/salary/save', data);
+    Loader.hide();
+    if (res && res.success) { Toast.success(res.message); loadRecords(); }
+    else Toast.error(res?.message||'Save failed.');
+}
+
+async function loadRecords() {
+    const month = document.getElementById('listMonth').value;
+    const year  = document.getElementById('listYear').value;
+    const res = await API.get(`/api/salary/monthly?month=${month}&year=${year}`);
+    if (!res || !res.success) return;
+    const tbody = document.getElementById('salaryTableBody');
+    if (!res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>No salary records for this period</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = res.data.map(s => {
+        const gross = parseFloat(s.basic_salary)+parseFloat(s.hra)+parseFloat(s.da)+parseFloat(s.bonus);
+        const deduct= parseFloat(s.tax_deduction)+parseFloat(s.pf_deduction)+parseFloat(s.other_deductions||0);
+        return `<tr>
+            <td><div style="display:flex;align-items:center;gap:.6rem"><div class="emp-avatar">${getInitials(s.name)}</div><div><strong>${s.name}</strong><br><small style="color:var(--gray-600)">${s.emp_code}</small></div></div></td>
+            <td>${s.department}</td>
+            <td>${formatCurrency(s.basic_salary)}</td>
+            <td style="color:var(--success)"><strong>${formatCurrency(gross)}</strong></td>
+            <td style="color:var(--danger)"><strong>${formatCurrency(deduct)}</strong></td>
+            <td><strong style="color:var(--primary)">${formatCurrency(s.net_salary)}</strong></td>
+            <td>${s.days_present}P / ${s.days_absent}A / ${s.days_leave}L</td>
+            <td>${getStatusBadge(s.payment_status==='Paid' ? 'Paid' : 'Failed')}</td>
+            <td>
+                ${s.payment_status !== 'Paid' ? `<button class="btn-sm-icon btn-view" onclick="markPaid(${s.id})" title="Mark Paid"><i class="fas fa-check"></i></button>` : ''}
+                <a href="/admin/payslip?emp=${s.employee_id}&month=${s.month}&year=${s.year}" class="btn-sm-icon btn-edit" title="Payslip"><i class="fas fa-file-invoice"></i></a>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+async function markPaid(id) {
+    const res = await API.put(`/api/salary/${id}/pay`, {});
+    if (res && res.success) { Toast.success('Marked as paid!'); loadRecords(); }
+    else Toast.error(res?.message||'Failed');
+}
+
+init();
+</script>
+</body>
+</html>

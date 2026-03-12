@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Employees – Salary Payroll System</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<script>if(localStorage.getItem("darkMode")==="on")document.body.classList.add("dark");</script>
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fas fa-money-check-alt"></i></div>
+      <h5>Payroll System</h5><h4>Admin Portal</h4>
+    </div>
+    <ul class="sidebar-nav">
+      <li><span class="nav-section-title">Main</span></li>
+      <li><a href="/admin/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li><span class="nav-section-title">Management</span></li>
+      <li><a href="/admin/employees" class="nav-link active"><i class="fas fa-users"></i> Employees</a></li>
+      <li><a href="/admin/attendance" class="nav-link"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+      <li><a href="/admin/salary" class="nav-link"><i class="fas fa-dollar-sign"></i> Salary</a></li>
+      <li><a href="/admin/leave" class="nav-link"><i class="fas fa-plane-departure"></i> Leave</a></li>
+      <li><span class="nav-section-title">Output</span></li>
+      <li><a href="/admin/payslip" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Payslips</a></li>
+      <li><a href="/admin/reports" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+        <div class="emp-avatar" style="width:28px;height:28px;font-size:.7rem" id="sidebarAvatar">A</div>
+        <div><div id="sidebarUserName" style="font-size:.8rem;font-weight:600;color:rgba(255,255,255,.8)">Admin</div>
+        <div id="sidebarUserRole" style="font-size:.7rem;color:rgba(255,255,255,.4)">Administrator</div></div>
+      </div>
+      <a id="logoutBtn" href="#" style="color:rgba(255,255,255,.4);font-size:.75rem;text-decoration:none"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </nav>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left"><h4>Employee Management</h4><p>Manage all employee records</p></div>
+      <div class="topbar-right">
+        <button class="dark-toggle" id="darkToggleBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button><div class="user-pill"><div class="avatar" id="topbarAvatar">A</div><span id="topbarUserName">Admin</span></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+        <div><h4>All Employees</h4><p>View, add, edit and delete employee profiles</p></div>
+        <button class="btn-primary-custom" onclick="openAddModal()"><i class="fas fa-user-plus"></i> Add Employee</button>
+      </div>
+
+      <div class="filter-bar">
+        <input class="form-control-custom" id="searchInput" type="text" placeholder="🔍 Search by name, ID, department..." oninput="filterTable()">
+        <select class="form-control-custom" id="deptFilter" onchange="filterTable()" style="max-width:200px">
+          <option value="">All Departments</option>
+        </select>
+        <select class="form-control-custom" id="statusFilter" onchange="filterTable()" style="max-width:160px">
+          <option value="">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-table"></i> Employee List</h5>
+          <span id="empCount" style="background:var(--primary-light);color:var(--primary);font-size:.75rem;font-weight:700;padding:.2rem .65rem;border-radius:99px">0 employees</span>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Employee ID</th><th>Name</th><th>Department</th>
+                <th>Designation</th><th>Email</th><th>Phone</th>
+                <th>Joining Date</th><th>Basic Salary</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody">
+              <tr><td colspan="11" class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading employees...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-custom" id="empModal">
+  <div class="modal-box" style="max-width:680px">
+    <div class="modal-header">
+      <h5 id="modalTitle">Add New Employee</h5>
+      <button class="modal-close" onclick="hideModal('empModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="empForm" novalidate>
+        <input type="hidden" id="empId">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group-custom">
+            <label class="form-label-custom">Employee ID *</label>
+            <input class="form-control-custom" id="fEmployeeId" placeholder="e.g. EMP006" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="form-label-custom">Full Name *</label>
+            <input class="form-control-custom" id="fName" placeholder="Full name" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="form-label-custom">Department *</label>
+            <input class="form-control-custom" id="fDepartment" list="deptList" placeholder="e.g. Engineering" required>
+            <datalist id="deptList"></datalist>
+          </div>
+          <div class="form-group-custom">
+            <label class="form-label-custom">Designation *</label>
+            <input class="form-control-custom" id="fDesignation" placeholder="e.g. Senior Developer" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="form-label-custom">Email *</label>
+            <input class="form-control-custom" id="fEmail" type="email" placeholder="email@company.com" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="form-label-custom">Phone *</label>
+            <input class="form-control-custom" id="fPhone" placeholder="10-digit phone" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="form-label-custom">Date of Joining *</label>
+            <input class="form-control-custom" id="fDoj" type="date" required>
+          </div>
+          <div class="form-group-custom">
+            <label class="form-label-custom">Basic Salary (₹) *</label>
+            <input class="form-control-custom" id="fSalary" type="number" min="0" placeholder="e.g. 50000" required>
+          </div>
+          <div class="form-group-custom" id="statusGroup" style="display:none">
+            <label class="form-label-custom">Status</label>
+            <select class="form-control-custom" id="fStatus">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div id="accountGroup" class="form-group-custom" style="background:var(--gray-50);padding:1rem;border-radius:var(--radius-sm);border:1px dashed var(--gray-200)">
+          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.875rem;font-weight:600">
+            <input type="checkbox" id="fCreateAccount"> Create login account for this employee
+          </label>
+          <div id="accountPassword" style="display:none;margin-top:.75rem">
+            <label class="form-label-custom">Password</label>
+            <input class="form-control-custom" id="fPassword" type="password" placeholder="Default: Employee@123">
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="hideModal('empModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmployee()"><i class="fas fa-save"></i> Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+let employees = [], editMode = false;
+
+async function init() {
+    const user = await checkSession();
+    if (!user) return;
+    initSidebar(user);
+    loadEmployees();
+    loadDepartments();
+    document.getElementById('fCreateAccount').addEventListener('change', e => {
+        document.getElementById('accountPassword').style.display = e.target.checked ? 'block' : 'none';
+    });
+}
+
+async function loadEmployees() {
+    const res = await API.get('/api/employees');
+    if (!res || !res.success) return;
+    employees = res.data;
+    renderTable(employees);
+    document.getElementById('empCount').textContent = employees.length + ' employees';
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById('empTableBody');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="11"><div class="empty-state"><i class="fas fa-users-slash"></i><p>No employees found</p></div></td></tr>';
+        return;
+    }
+    tbody.innerHTML = data.map((e, i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td><code style="background:var(--primary-light);color:var(--primary);padding:.15rem .5rem;border-radius:4px;font-size:.8rem">${e.employee_id}</code></td>
+            <td><div style="display:flex;align-items:center;gap:.6rem"><div class="emp-avatar">${getInitials(e.name)}</div>${e.name}</div></td>
+            <td>${e.department}</td>
+            <td>${e.designation}</td>
+            <td><a href="mailto:${e.email}" style="color:var(--primary)">${e.email}</a></td>
+            <td>${e.phone}</td>
+            <td>${formatDate(e.date_of_joining)}</td>
+            <td><strong>${formatCurrency(e.basic_salary)}</strong></td>
+            <td>${getStatusBadge(e.status)}</td>
+            <td>
+                <button class="btn-sm-icon btn-edit" onclick="openEditModal(${e.id})" title="Edit"><i class="fas fa-edit"></i></button>
+                <button class="btn-sm-icon btn-delete" onclick="deleteEmployee(${e.id},'${e.name}')" title="Delete"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`).join('');
+}
+
+async function loadDepartments() {
+    const res = await API.get('/api/employees/departments');
+    if (!res || !res.success) return;
+    const sel = document.getElementById('deptFilter');
+    const dl  = document.getElementById('deptList');
+    res.data.forEach(d => {
+        sel.innerHTML += `<option value="${d}">${d}</option>`;
+        dl.innerHTML  += `<option value="${d}">`;
+    });
+}
+
+function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const dept = document.getElementById('deptFilter').value;
+    const stat = document.getElementById('statusFilter').value;
+    const filtered = employees.filter(e =>
+        (e.name.toLowerCase().includes(q) || e.employee_id.toLowerCase().includes(q) || e.email.toLowerCase().includes(q)) &&
+        (!dept || e.department === dept) &&
+        (!stat || e.status === stat)
+    );
+    renderTable(filtered);
+    document.getElementById('empCount').textContent = filtered.length + ' employees';
+}
+
+function openAddModal() {
+    editMode = false;
+    document.getElementById('empForm').reset();
+    document.getElementById('empId').value = '';
+    document.getElementById('modalTitle').textContent = 'Add New Employee';
+    document.getElementById('statusGroup').style.display = 'none';
+    document.getElementById('accountGroup').style.display = 'block';
+    document.getElementById('accountPassword').style.display = 'none';
+    showModal('empModal');
+}
+
+function openEditModal(id) {
+    const emp = employees.find(e => e.id === id);
+    if (!emp) return;
+    editMode = true;
+    document.getElementById('empId').value  = emp.id;
+    document.getElementById('fEmployeeId').value = emp.employee_id;
+    document.getElementById('fName').value       = emp.name;
+    document.getElementById('fDepartment').value = emp.department;
+    document.getElementById('fDesignation').value= emp.designation;
+    document.getElementById('fEmail').value      = emp.email;
+    document.getElementById('fPhone').value      = emp.phone;
+    document.getElementById('fDoj').value        = emp.date_of_joining ? emp.date_of_joining.split('T')[0] : '';
+    document.getElementById('fSalary').value     = emp.basic_salary;
+    document.getElementById('fStatus').value     = emp.status;
+    document.getElementById('modalTitle').textContent = 'Edit Employee';
+    document.getElementById('statusGroup').style.display = 'block';
+    document.getElementById('accountGroup').style.display = 'none';
+    showModal('empModal');
+}
+
+async function saveEmployee() {
+    const id = document.getElementById('empId').value;
+    const data = {
+        employee_id: document.getElementById('fEmployeeId').value.trim(),
+        name:         document.getElementById('fName').value.trim(),
+        department:   document.getElementById('fDepartment').value.trim(),
+        designation:  document.getElementById('fDesignation').value.trim(),
+        email:        document.getElementById('fEmail').value.trim(),
+        phone:        document.getElementById('fPhone').value.trim(),
+        date_of_joining: document.getElementById('fDoj').value,
+        basic_salary: parseFloat(document.getElementById('fSalary').value),
+        status:       document.getElementById('fStatus').value || 'Active',
+        create_account: document.getElementById('fCreateAccount').checked,
+        password:     document.getElementById('fPassword').value
+    };
+    if (!data.employee_id || !data.name || !data.department || !data.designation || !data.email || !data.phone || !data.date_of_joining || !data.basic_salary) {
+        Toast.error('Please fill all required fields.'); return;
+    }
+    Loader.show();
+    const res = editMode
+        ? await API.put(`/api/employees/${id}`, data)
+        : await API.post('/api/employees', data);
+    Loader.hide();
+    if (res && res.success) {
+        Toast.success(res.message);
+        hideModal('empModal');
+        loadEmployees();
+    } else {
+        Toast.error(res?.message || 'Operation failed.');
+    }
+}
+
+async function deleteEmployee(id, name) {
+    const ok = await confirmAction(`Delete employee "${name}"? This will also remove all their salary and attendance records.`);
+    if (!ok) return;
+    const res = await API.delete(`/api/employees/${id}`);
+    if (res && res.success) { Toast.success(res.message); loadEmployees(); }
+    else Toast.error(res?.message || 'Delete failed.');
+}
+
+init();
+</script>
+</body>
+</html>

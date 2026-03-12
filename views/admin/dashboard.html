@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Dashboard – Salary Payroll System</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<script>if(localStorage.getItem("darkMode")==="on")document.body.classList.add("dark");</script>
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fas fa-money-check-alt"></i></div>
+      <h5>Payroll System</h5>
+      <h4>Admin Portal</h4>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-item"><span class="nav-section-title">Main</span></li>
+      <li class="nav-item"><a href="/admin/dashboard" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li class="nav-item"><span class="nav-section-title">Management</span></li>
+      <li class="nav-item"><a href="/admin/employees" class="nav-link"><i class="fas fa-users"></i> Employees</a></li>
+      <li class="nav-item"><a href="/admin/attendance" class="nav-link"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+      <li class="nav-item"><a href="/admin/salary" class="nav-link"><i class="fas fa-dollar-sign"></i> Salary</a></li>
+      <li class="nav-item"><a href="/admin/leave" class="nav-link"><i class="fas fa-plane-departure"></i> Leave</a></li>
+      <li class="nav-item"><span class="nav-section-title">Output</span></li>
+      <li class="nav-item"><a href="/admin/payslip" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Payslips</a></li>
+      <li class="nav-item"><a href="/admin/reports" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+        <div class="emp-avatar" style="width:28px;height:28px;font-size:.7rem" id="sidebarAvatar">A</div>
+        <div><div id="sidebarUserName" style="font-size:.8rem;font-weight:600;color:rgba(255,255,255,.8)">Admin</div>
+        <div id="sidebarUserRole" style="font-size:.7rem;color:rgba(255,255,255,.4)">Administrator</div></div>
+      </div>
+      <a id="logoutBtn" href="#" style="color:rgba(255,255,255,.4);font-size:.75rem;text-decoration:none"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h4>Dashboard</h4>
+        <p id="todayDate">Loading...</p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-badge" id="notifBadge" onclick="window.location.href='/admin/leave'">
+          <i class="fas fa-bell" style="font-size:.9rem;color:var(--gray-600)"></i>
+          <span class="badge-count" id="pendingBadge">0</span>
+        </div>
+        <button class="dark-toggle" id="darkToggleBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+        <div class="user-pill">
+          <div class="avatar" id="topbarAvatar">A</div>
+          <span id="topbarUserName">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-header">
+        <h4>Welcome Back! 👋</h4>
+        <p>Here's what's happening with your payroll today.</p>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+          <div class="stat-info"><h3 id="statEmployees">–</h3><p>Total Employees</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+          <div class="stat-info"><h3 id="statPayroll">–</h3><p>Monthly Payroll</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-user-check"></i></div>
+          <div class="stat-info"><h3 id="statPresent">–</h3><p>Present Today</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-info"><h3 id="statPending">–</h3><p>Pending Leaves</p></div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h5 style="font-weight:700;margin-bottom:1rem;font-size:.95rem;color:var(--gray-900)"><i class="fas fa-chart-line" style="color:var(--primary)"></i> Monthly Payroll Trend</h5>
+          <canvas id="payrollChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <h5 style="font-weight:700;margin-bottom:1rem;font-size:.95rem;color:var(--gray-900)"><i class="fas fa-chart-doughnut" style="color:var(--secondary)"></i> Employees by Department</h5>
+          <canvas id="deptChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <h5 style="font-weight:700;margin-bottom:1rem;font-size:.95rem;color:var(--gray-900)"><i class="fas fa-calendar-day" style="color:var(--success)"></i> Today's Attendance</h5>
+          <canvas id="attChart" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="card">
+        <div class="card-header"><h5><i class="fas fa-bolt"></i> Quick Actions</h5></div>
+        <div class="card-body" style="display:flex;gap:1rem;flex-wrap:wrap">
+          <button onclick="location.href='/admin/employees'" class="btn-primary-custom" style="background:var(--primary)"><i class="fas fa-user-plus"></i> Add Employee</button>
+          <button onclick="location.href='/admin/attendance'" class="btn-primary-custom" style="background:var(--success)"><i class="fas fa-clipboard-check"></i> Mark Attendance</button>
+          <button onclick="location.href='/admin/salary'" class="btn-primary-custom" style="background:var(--secondary)"><i class="fas fa-calculator"></i> Process Salary</button>
+          <button onclick="location.href='/admin/leave'" class="btn-primary-custom" style="background:var(--warning)"><i class="fas fa-tasks"></i> Review Leaves</button>
+          <button onclick="location.href='/admin/reports'" class="btn-primary-custom" style="background:var(--info)"><i class="fas fa-file-alt"></i> View Reports</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+let payrollChart, deptChart, attChart;
+
+async function init() {
+    const user = await checkSession();
+    if (!user || user.role !== 'admin') { window.location.href = '/employee/dashboard'; return; }
+    initSidebar(user);
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    await loadStats();
+    await loadCharts();
+}
+
+async function loadStats() {
+    const res = await API.get('/api/dashboard/stats');
+    if (!res || !res.success) return;
+    const d = res.data;
+    document.getElementById('statEmployees').textContent = d.totalEmployees || 0;
+    document.getElementById('statPayroll').textContent   = '₹' + parseFloat(d.totalPayroll||0).toLocaleString('en-IN', {minimumFractionDigits:0});
+    document.getElementById('statPresent').textContent   = d.todayAttendance?.present || 0;
+    document.getElementById('statPending').textContent   = d.pendingLeaves || 0;
+    document.getElementById('pendingBadge').textContent  = d.pendingLeaves || 0;
+}
+
+async function loadCharts() {
+    // Payroll trend
+    const tr = await API.get('/api/dashboard/payroll-trend');
+    if (tr && tr.success) {
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const labels = tr.data.map(r => months[r.month-1]);
+        const values = tr.data.map(r => parseFloat(r.total));
+        if (payrollChart) payrollChart.destroy();
+        payrollChart = new Chart(document.getElementById('payrollChart'), {
+            type:'bar',
+            data: { labels, datasets:[{ label:'Net Payroll (₹)', data:values, backgroundColor:'rgba(67,97,238,.7)', borderRadius:6 }] },
+            options: { responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+        });
+    }
+
+    // Dept breakdown
+    const dt = await API.get('/api/dashboard/department-stats');
+    if (dt && dt.success) {
+        const colors = ['#4361ee','#7209b7','#f72585','#4cc9f0','#f8961e','#2d9d78'];
+        if (deptChart) deptChart.destroy();
+        deptChart = new Chart(document.getElementById('deptChart'), {
+            type:'doughnut',
+            data: {
+                labels: dt.data.map(r => r.department),
+                datasets:[{ data: dt.data.map(r => r.count), backgroundColor: colors, borderWidth:0 }]
+            },
+            options:{ responsive:true, plugins:{ legend:{ position:'bottom' } } }
+        });
+    }
+
+    // Today attendance
+    const stats = await API.get('/api/dashboard/stats');
+    if (stats && stats.success && stats.data.todayAttendance) {
+        const at = stats.data.todayAttendance;
+        if (attChart) attChart.destroy();
+        attChart = new Chart(document.getElementById('attChart'), {
+            type:'doughnut',
+            data: {
+                labels:['Present','Absent','On Leave'],
+                datasets:[{ data:[at.present||0, at.absent||0, at.on_leave||0], backgroundColor:['#2d9d78','#e63946','#f8961e'], borderWidth:0 }]
+            },
+            options:{ responsive:true, plugins:{ legend:{ position:'bottom' } } }
+        });
+    }
+}
+
+init();
+</script>
+</body>
+</html>

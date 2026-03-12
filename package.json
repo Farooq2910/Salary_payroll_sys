@@ -1,0 +1,12 @@
+{
+  "name": "salary-payroll-system",
+  "version": "1.0.0",
+  "description": "Salary Payroll Management System",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "npx nodemon app.js"
+  },
+  "author": "",
+  "license": "ISC"
+}
